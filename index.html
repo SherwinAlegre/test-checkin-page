@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Check In</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✅</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="demo-banner" class="banner" hidden>
+  Demo mode — nothing is being saved to a database.
+  <button type="button" class="banner-link" data-open-settings>Connect Supabase</button>
+</div>
+
+<main class="shell">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot" id="conn-dot" data-state="off"></span>
+      <span>Front Desk</span>
+    </div>
+    <button type="button" class="icon-btn" data-open-settings aria-label="Settings">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.7 8a1.7 1.7 0 0 0-.4-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V2a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V8a1.7 1.7 0 0 0 1.5 1H22a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+      </svg>
+    </button>
+  </header>
+
+  <section class="counter" aria-live="polite">
+    <div class="counter-num" id="count">—</div>
+    <div class="counter-label">checked in today</div>
+  </section>
+
+  <!-- ---------- Phone entry ---------- -->
+  <section class="pane" id="pane-phone">
+    <label class="field-label" for="phone">Phone number</label>
+    <input id="phone" class="display" type="tel" inputmode="numeric"
+           autocomplete="off" placeholder="(555) 123-4567" aria-describedby="msg">
+
+    <div class="keypad" id="keypad">
+      <button type="button" data-key="1">1</button>
+      <button type="button" data-key="2">2</button>
+      <button type="button" data-key="3">3</button>
+      <button type="button" data-key="4">4</button>
+      <button type="button" data-key="5">5</button>
+      <button type="button" data-key="6">6</button>
+      <button type="button" data-key="7">7</button>
+      <button type="button" data-key="8">8</button>
+      <button type="button" data-key="9">9</button>
+      <button type="button" data-key="clear" class="key-alt">Clear</button>
+      <button type="button" data-key="0">0</button>
+      <button type="button" data-key="back" class="key-alt" aria-label="Backspace">⌫</button>
+    </div>
+
+    <button type="button" class="primary" id="btn-checkin">Check in</button>
+  </section>
+
+  <!-- ---------- New member (bonus flow) ---------- -->
+  <section class="pane" id="pane-new" hidden>
+    <p class="prompt">
+      We don't have <strong id="new-phone"></strong> yet.<br>What's your name?
+    </p>
+    <input id="name" class="display display-text" type="text"
+           autocomplete="name" autocapitalize="words" placeholder="Jane Doe">
+    <button type="button" class="primary" id="btn-add">Add &amp; check in</button>
+    <button type="button" class="ghost" id="btn-cancel">Back</button>
+  </section>
+
+  <!-- ---------- Result ---------- -->
+  <section class="pane pane-result" id="pane-result" hidden>
+    <div class="check">✓</div>
+    <p class="result-kicker">Checked in</p>
+    <p class="result-name" id="result-name"></p>
+    <p class="result-note" id="result-note"></p>
+    <button type="button" class="ghost" id="btn-next">Next person</button>
+  </section>
+
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+
+  <section class="recent" id="recent" hidden>
+    <h2>Recent</h2>
+    <ul id="recent-list"></ul>
+  </section>
+
+</main>
+
+<!-- ---------- Settings ---------- -->
+<dialog id="settings">
+  <form method="dialog" class="sheet" id="settings-form">
+    <h2>Connect Supabase</h2>
+    <p class="hint">
+      From your project: <em>Settings → API</em>. Run
+      <code>supabase/schema.sql</code> in the SQL editor first. Stored in this
+      browser only.
+    </p>
+
+    <label for="cfg-url">Project URL</label>
+    <input id="cfg-url" type="url" placeholder="https://xxxx.supabase.co" spellcheck="false">
+
+    <label for="cfg-key">Anon public key</label>
+    <input id="cfg-key" type="text" placeholder="eyJhbGciOi..." spellcheck="false">
+
+    <label class="check-row">
+      <input id="cfg-demo" type="checkbox">
+      <span>Demo mode — run without a backend (nothing is saved)</span>
+    </label>
+
+    <p class="test-result" id="test-result"></p>
+
+    <menu>
+      <button type="button" class="ghost" id="cfg-cancel">Cancel</button>
+      <button type="button" class="primary" id="cfg-save">Save &amp; test</button>
+    </menu>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
