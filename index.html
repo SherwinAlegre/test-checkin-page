@@ -93,16 +93,17 @@
   <form method="dialog" class="sheet" id="settings-form">
     <h2>Connect Supabase</h2>
     <p class="hint">
-      From your project: <em>Settings → API</em>. Run
+      From your project: <em>Settings → API Keys</em> (legacy <code>anon</code>
+      keys are under the <em>Legacy API Keys</em> tab). Run
       <code>supabase/schema.sql</code> in the SQL editor first. Stored in this
-      browser only.
+      browser only — never use a <code>service_role</code> or secret key here.
     </p>
 
     <label for="cfg-url">Project URL</label>
     <input id="cfg-url" type="url" placeholder="https://xxxx.supabase.co" spellcheck="false">
 
-    <label for="cfg-key">Anon public key</label>
-    <input id="cfg-key" type="text" placeholder="eyJhbGciOi..." spellcheck="false">
+    <label for="cfg-key">Publishable / anon key</label>
+    <input id="cfg-key" type="text" placeholder="sb_publishable_… or eyJhbGciOi…" spellcheck="false">
 
     <label class="check-row">
       <input id="cfg-demo" type="checkbox">

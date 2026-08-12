@@ -29,8 +29,11 @@ re-running is safe.
 
 Open the live page, click the **gear icon** (top right), and paste:
 
-- **Project URL** — Supabase → *Settings → API → Project URL*
-- **Anon public key** — Supabase → *Settings → API → Project API keys → `anon` `public`*
+- **Project URL** — Supabase → *Settings → API*
+- **Publishable / anon key** — Supabase → *Settings → API Keys*. Use the
+  `sb_publishable_…` key, or the legacy `anon` JWT under the *Legacy API Keys*
+  tab. Both work. Never paste a `service_role` or `sb_secret_…` key — those
+  bypass RLS and would be visible in the browser.
 
 Hit **Save & test**. You'll get `Connected. N check-in(s) today.` and the dot in
 the corner turns green. The values are kept in that browser's localStorage, so
