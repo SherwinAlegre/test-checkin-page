@@ -44,13 +44,21 @@
   // config
   // ------------------------------------------------------------------
 
+  // Supabase shows the endpoint as https://xxx.supabase.co/rest/v1/, but we
+  // append /rest/v1/rpc/... ourselves — so tolerate either being pasted in.
+  function cleanUrl(u) {
+    return String(u || "").trim()
+      .replace(/\/+$/, "")
+      .replace(/\/rest(\/v1)?$/i, "");
+  }
+
   function getConfig() {
     const base = window.CHECKIN_CONFIG || {};
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem(CFG_KEY) || "{}"); } catch { /* ignore */ }
 
     return {
-      url:  String(saved.url ?? base.SUPABASE_URL      ?? "").trim().replace(/\/+$/, ""),
+      url:  cleanUrl(saved.url ?? base.SUPABASE_URL),
       key:  String(saved.key ?? base.SUPABASE_ANON_KEY ?? "").trim(),
       demo: saved.demo === true
     };
@@ -391,7 +399,7 @@
 
   el.cfgSave.addEventListener("click", async () => {
     const cfg = {
-      url:  el.cfgUrl.value.trim().replace(/\/+$/, ""),
+      url:  cleanUrl(el.cfgUrl.value),
       key:  el.cfgKey.value.trim(),
       demo: el.cfgDemo.checked
     };

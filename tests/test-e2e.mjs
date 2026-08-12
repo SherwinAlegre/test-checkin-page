@@ -198,6 +198,21 @@ await page.reload({ waitUntil: "networkidle0" });
 check("count survives a page reload (data is server-side)",
   (await text("#count")) === "4", await text("#count"));
 
+console.log("\nproject URL pasted with /rest/v1/ still works");
+for (const suffix of ["/rest/v1/", "/rest/v1", "/"]) {
+  const p = await browser.newPage();
+  p.on("pageerror", (e) => errors.push(String(e)));
+  await p.evaluateOnNewDocument((origin, key, sfx) => {
+    localStorage.setItem("checkin.config.v1",
+      JSON.stringify({ url: origin + sfx, key, demo: false }));
+  }, ORIGIN, ANON, suffix);
+  await p.goto(ORIGIN, { waitUntil: "networkidle0" });
+  const state = await p.$eval("#conn-dot", (e) => e.dataset.state);
+  const shown = await p.$eval("#count", (e) => e.textContent.trim());
+  check(`"...${suffix}" connects anyway`, state === "on" && shown === "4", { state, shown });
+  await p.close();
+}
+
 console.log("\nbad credentials surface an error");
 const badPage = await browser.newPage();
 badPage.on("pageerror", (e) => errors.push(String(e)));
